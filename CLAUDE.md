@@ -104,7 +104,7 @@ The behaviour notes below are **modelled on** a classic 1970s/80s British consol
 
 ## Build order (agreed with the owner)
 
-One module at a time. Each step is built, tested and **rendered**, and the owner sees the render before you move on. **All eight steps are done (0.4.0).** Further work comes from the owner's listening tests in BeatMaker.
+One module at a time. Each step is built, tested and **rendered**, and the owner sees the render before you move on. **All eight steps are done (0.4.0).** Further work comes from the owner's listening tests in PR7-S, our own studio.
 
 1. **The panel layout and meters:**
    - The concept's look: brushed light panels with screws, black knobs with glowing orange rings, LED buttons, the header and footer.
@@ -173,7 +173,7 @@ The owner's manual for the reference is **not** in this repo: it's someone else'
 - Bump `project(ParagonPR7C VERSION x.y.z)` in CMakeLists.txt and add a matching `## x.y.z` section at the top of CHANGELOG.md, then push.
 - CI builds Windows, macOS and Linux, runs the tests and pluginval, and publishes a GitHub Release with the three zips (`ParagonPR7-C-vX.Y.Z-<OS>-VST3.zip`), using that changelog section as the notes.
 - About 15 minutes after pushing, check the release published all three zips.
-- The owner installs from GitHub Releases on **Windows** and works in **BeatMaker**.
+- The owner installs from GitHub Releases on **Windows** and works in **PR7-S**, the family's own studio (inspired by Cubase's workflow), rendering with a synth or a guitar DI through the plug-ins. **Not BeatMaker** (older notes said so wrongly; the owner corrected it).
 
 ## How the owner likes to work
 
