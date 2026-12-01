@@ -16,6 +16,7 @@ add_executable(ParagonPR7CTests
     ColourTests.cpp
     StereoTests.cpp
     PresetTests.cpp
+    UpdateTests.cpp
     EditorSnapshot.cpp)
 
 # Link the plugin's shared code (processor, editor, JUCE modules) so the

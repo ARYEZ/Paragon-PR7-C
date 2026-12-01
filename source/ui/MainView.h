@@ -5,6 +5,8 @@
 #include "PluginProcessor.h"
 #include "ui/Controls.h"
 #include "ui/LevelMeter.h"
+#include "ui/UpdatePanel.h"
+#include "UpdateService.h"
 
 // Everything in the plugin window, on a fixed 1448 x 1086 canvas: the size
 // of the concept image (docs/concept.png), so positions here can be read
@@ -51,8 +53,15 @@ public:
     // OVL: lights once any meter has gone past digital full scale, until reset.
     Led& getOverloadLamp() noexcept { return overload; }
 
+    // CHECK FOR UPDATES (0.5.1): the process's update service, and its window
+    // over the canvas. The gear lights while a newer version is known.
+    UpdateService& getUpdates() noexcept { return *updates; }
+    UpdatePanel& getUpdatePanel() noexcept { return *updatePanel; }
+    bool isGearLit() const;
+
 private:
-    void changeListenerCallback (juce::ChangeBroadcaster*) override;   // the finish changed
+    void changeListenerCallback (juce::ChangeBroadcaster*) override;   // the finish or the updates changed
+    void refreshUpdateKey();
     void timerCallback() override;                                      // follows the meters for OVL
     void resetPeakHolds();
 
@@ -113,6 +122,9 @@ private:
 
     // The satin grain over the panels, made for the current finish.
     juce::Image grain;
+
+    juce::SharedResourcePointer<UpdateService> updates;
+    std::unique_ptr<UpdatePanel> updatePanel;   // (made last: on top of every control)
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainView)
 };

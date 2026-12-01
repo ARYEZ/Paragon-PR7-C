@@ -12,6 +12,8 @@
 // picks Aurora, anything else Obsidian (the default);
 // PARAGON_SNAPSHOT_DEMO=1 switches some modules on to show them working;
 // PARAGON_SNAPSHOT_PRESET=name loads a factory preset.
+// PARAGON_SNAPSHOT_UPDATE=lit|ready|uptodate|downloading|pending|notwritable|installed
+// shows CHECK FOR UPDATES (0.5.1) in that state, with a made-up newer release.
 TEST_CASE ("Render the editor to a PNG", "[.][snapshot]")
 {
     const auto path = juce::SystemStats::getEnvironmentVariable ("PARAGON_SNAPSHOT", "editor.png");
@@ -62,6 +64,44 @@ TEST_CASE ("Render the editor to a PNG", "[.][snapshot]")
         processor.processBlock (buffer, midi);
         juce::Timer::callPendingTimersSynchronously();
         juce::Thread::sleep (40);
+    }
+
+    if (const auto update = juce::SystemStats::getEnvironmentVariable ("PARAGON_SNAPSHOT_UPDATE", {}); update.isNotEmpty())
+    {
+        auto& view = *dynamic_cast<MainView*> (editor->getChildComponent (0));
+        auto& updates = view.getUpdates();
+        const juce::TemporaryFile settings (".settings");
+        updates.setSettingsFileForTests (settings.getFile());
+        const char* json = R"([
+          { "tag_name": "v0.5.3", "draft": false, "prerelease": false, "html_url": "x",
+            "body": "**A gentler SOFT ratio** on the compressor, as you asked after 0.5.2.\n\n- The knee starts 2 dB lower.\n- MODERN's 2+3 lever is a little cleaner at low reduction.\n\nThe presets are unchanged.\n\n## Installing\nDownload the zip.",
+            "assets": [ { "name": "ParagonPR7-C-v0.5.3-Windows-VST3.zip", "size": 3123456, "browser_download_url": "w" },
+                        { "name": "ParagonPR7-C-v0.5.3-Linux-VST3.zip", "size": 4123456, "browser_download_url": "l" },
+                        { "name": "ParagonPR7-C-v0.5.3-macOS-VST3.zip", "size": 9123456, "browser_download_url": "m" } ] },
+          { "tag_name": "v0.5.2", "draft": false, "prerelease": false, "html_url": "y",
+            "body": "**The meters** fall back a little more slowly.\n\n## Installing\nDownload the zip.", "assets": [] },
+          { "tag_name": "v0.5.1", "draft": false, "prerelease": false, "html_url": "z",
+            "body": "**CHECK FOR UPDATES** in the settings gear.\n\n## Installing\nDownload the zip.", "assets": [] } ])";
+        juce::String error;
+        const auto source = UpdateService::source();   // (made-up releases newer than this build: 0.5.2 and 0.5.3)
+        const auto answer = paragon::updates::answerFrom (source, paragon::updates::parseReleases (json, error));
+        updates.answerArrived (answer, update == "lit");
+        using Stage = UpdateService::Stage;
+        if (update == "uptodate")
+            updates.answerArrived (paragon::updates::answerFrom (UpdateService::source(), {}), false);
+        else if (update == "downloading")
+            updates.showForTests (Stage::downloading, {}, 0.42);
+        else if (update == "pending")
+            updates.showForTests (Stage::installPending);
+        else if (update == "notwritable")
+            updates.showForTests (Stage::notWritable, {}, 0.0, source.downloadFolder.getChildFile ("0.5.3"));
+        else if (update == "installed")
+            updates.showForTests (Stage::installed);
+        for (int i = 0; i < 40; ++i)   // (the progress bar moves to its value over a few of its timer's ticks)
+        {
+            juce::Thread::sleep (20);
+            juce::Timer::callPendingTimersSynchronously();
+        }
     }
 
     const auto image = editor->createComponentSnapshot (editor->getLocalBounds());

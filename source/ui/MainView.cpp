@@ -539,13 +539,24 @@ MainView::MainView (ParagonPR7CAudioProcessor& processorToShow)
     auto& presetMenu = addButton ("preset.menu", {}, R (1314, 22, 56, 36), false, "More preset options: back to the defaults, delete a user preset, find the presets folder");
     presetMenu.getProperties().set (ParagonLookAndFeel::iconProperty, "dots");
     presetMenu.onClick = [this] { showPresetMenu(); };
-    auto& settings = addButton ("settings", {}, R (1382, 20, 40, 40), false, "Settings: the panel's finish");
+    auto& settings = addButton ("settings", {}, R (1382, 20, 40, 40), false, "Settings: the panel's finish, and updates");
     settings.getProperties().set (ParagonLookAndFeel::iconProperty, "gear");
     settings.getProperties().set (ParagonLookAndFeel::bareProperty, true);
     settings.onClick = [this] { showSettingsMenu(); };
 
     grain = Finish::makeSatinGrain (width, height, 7);
     Finish::changes().addChangeListener (this);
+
+    // CHECK FOR UPDATES' window, over everything, and the gear lit while a
+    // newer version is known. Only a real plug-in (loaded by a host, not the
+    // tests) says "UPDATED TO" and checks quietly, at most once a day.
+    updatePanel = std::make_unique<UpdatePanel> (*updates);
+    updatePanel->setBounds (0, 0, width, height);
+    addChildComponent (*updatePanel);
+    updatePanel->refresh();
+    updates->addChangeListener (this);
+    refreshUpdateKey();
+    updates->editorOpened (processor.wrapperType != juce::AudioProcessor::wrapperType_Undefined);
 }
 
 void MainView::resetPeakHolds()
@@ -571,6 +582,7 @@ void MainView::timerCallback()
 
 MainView::~MainView()
 {
+    updates->removeChangeListener (this);
     Finish::changes().removeChangeListener (this);
 }
 
@@ -895,12 +907,41 @@ void MainView::showSettingsMenu()
     for (const auto type : Finish::choices)
         menu.addItem (Finish::nameOf (type), true, Finish::get() == type, [type] { Finish::set (type); });
 
+    // Updates: CHECK FOR UPDATES (or the version waiting, when the gear is
+    // lit), and the daily check when the window opens.
+    menu.addSectionHeader ("Updates (this is " + UpdateService::source().currentVersion + ")");
+    auto* service = &updates.getObject();
+    const auto ready = service->getReadyVersion();
+    menu.addItem (ready.isNotEmpty() ? ready + " IS READY" : juce::String ("CHECK FOR UPDATES"), true, false, [service] { service->checkNow(); });
+    menu.addItem ("Check once a day when opened", true, service->getAutoCheck(),
+                  [service] { service->setAutoCheck (! service->getAutoCheck()); });
+
     auto* settings = findControl ("settings");
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (settings));
 }
 
-void MainView::changeListenerCallback (juce::ChangeBroadcaster*)
+bool MainView::isGearLit() const
 {
+    const auto* gear = dynamic_cast<juce::Button*> (findControl ("settings"));
+    return gear != nullptr && gear->getToggleState();
+}
+
+void MainView::refreshUpdateKey()
+{
+    auto* gear = dynamic_cast<juce::Button*> (findControl ("settings"));
+    const auto ready = updates->getReadyVersion();
+    gear->setToggleState (ready.isNotEmpty(), juce::dontSendNotification);
+    gear->setTooltip (ready.isNotEmpty() ? "Settings: Paragon PR7-C " + ready + " is ready. Open the menu to see what's new"
+                                         : juce::String ("Settings: the panel's finish, and updates"));
+}
+
+void MainView::changeListenerCallback (juce::ChangeBroadcaster* source)
+{
+    if (source == &updates.getObject())
+    {
+        refreshUpdateKey();
+        return;
+    }
     grain = Finish::makeSatinGrain (width, height, 7);
     repaint();
 }
