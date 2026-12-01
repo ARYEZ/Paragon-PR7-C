@@ -6,6 +6,7 @@
 #include "LevelMeterSource.h"
 #include "Parameters.h"
 #include "PresetManager.h"
+#include "UpdateService.h"
 #include "dsp/ChannelEq.h"
 #include "dsp/Compressor.h"
 #include "dsp/ConsoleChannel.h"
@@ -130,6 +131,11 @@ private:
     effects::StereoTools stereoTools;
 
     PresetManager presets { parameters };
+
+    // CHECK FOR UPDATES (0.5.1): one service for the process, kept while any
+    // PR7-C is loaded, so a download carries on with the window closed.
+    // Message thread only; the audio never touches it.
+    juce::SharedResourcePointer<UpdateService> updateService;
 
     // The gate and compressor, and their shared sidechain: what their
     // detectors hear (the audio at the gate's input, through the HPF / LPF

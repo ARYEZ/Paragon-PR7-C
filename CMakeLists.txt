@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 
-project(ParagonPR7C VERSION 0.4.6 LANGUAGES C CXX)
+project(ParagonPR7C VERSION 0.5.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,7 +31,9 @@ juce_add_plugin(ParagonPR7C
     NEEDS_MIDI_OUTPUT        FALSE
     IS_MIDI_EFFECT           FALSE
     VST3_CATEGORIES          Fx Dynamics EQ
-    COPY_PLUGIN_AFTER_BUILD  FALSE)
+    COPY_PLUGIN_AFTER_BUILD  FALSE
+    NEEDS_CURL               TRUE)    # (0.5.1) CHECK FOR UPDATES: HTTPS on Linux through libcurl
+                                      # (libcurl4-openssl-dev); Windows uses WinINet, macOS its own
 
 # Inter (SIL Open Font License, see resources/fonts/OFL-LICENSE.txt), built
 # into the plugin so it looks the same on every computer.
@@ -57,6 +59,8 @@ target_sources(ParagonPR7C
         source/dsp/StereoTools.cpp
         source/ChannelRegistry.cpp
         source/PresetManager.cpp
+        source/UpdateService.cpp
+        source/engine/Updates.cpp
         source/FactoryPresets.cpp
         source/ui/MainView.cpp
         source/ui/Controls.cpp
@@ -64,14 +68,14 @@ target_sources(ParagonPR7C
         source/ui/Logo.cpp
         source/ui/LedDisplay.cpp
         source/ui/ParagonLookAndFeel.cpp
-        source/ui/Finish.cpp)
+        source/ui/Finish.cpp
+        source/ui/UpdatePanel.cpp)
 
 target_include_directories(ParagonPR7C PUBLIC source)
 
 target_compile_definitions(ParagonPR7C
     PUBLIC
         JUCE_WEB_BROWSER=0
-        JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0)
 
 target_link_libraries(ParagonPR7C

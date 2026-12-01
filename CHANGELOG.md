@@ -2,6 +2,42 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 0.5.1
+
+**CHECK FOR UPDATES**, as in the studio (PR7-S 0.296.0 to 0.299.1): PR7-C can now find, download and install its own new versions. The sound is unchanged from 0.5.0.
+
+- **The settings gear** has a new Updates section: **CHECK FOR UPDATES** asks GitHub (in the background: the audio is never touched). It shows **UP TO DATE**, or **"x.y.z IS READY"** with the notes of every version since yours and three choices: **UPDATE**, **DOWNLOAD ONLY** and **LATER**.
+- **A quiet check**: when you open PR7-C's window, at most once a day, it asks GitHub too. It shows nothing: if a new version is out, **the gear lights up** orange and its menu says "x.y.z IS READY". Untick "Check once a day when opened" in the gear's menu to stop it.
+- **Downloading** goes into Documents\Paragon\Paragon PR7-C\Updates, with a progress bar and CANCEL. A download that fails or stops short is deleted.
+- **UPDATE**: a plug-in can't replace itself while the DAW has it loaded (Windows locks the file). So UPDATE downloads and unpacks the new version, then starts a small helper that waits for your DAW to close and copies the new Paragon PR7-C.vst3 over the old one. The window says **"THE UPDATE INSTALLS WHEN YOU CLOSE <your DAW>"**. Nothing is restarted: the next time you open the DAW, it's the new version.
+  - On Windows the helper shows **a small black window** while it waits. Leave it open: it closes itself once it has copied. Closing it cancels the update.
+  - If PR7-C is in a folder you can't write to without administrator rights (C:\Program Files\Common Files\VST3 usually is), it says so and opens the folder with the new version, for you to copy over by hand once the DAW is closed.
+- **After the update**, the first time you open PR7-C it says **"UPDATED TO x.y.z"**, once. If the version didn't go up, it says the update didn't install and points you to "update log.txt" in the Updates folder, where the helper writes what it did.
+- **DOWNLOAD ONLY** downloads and unpacks it, and shows you where, to copy in yourself.
+- **What I couldn't check here:** the swap itself inside a real DAW on Windows. The checking, the downloading code, the unpacking and the helper's waiting and copying are tested here on Linux, and the helper is the one the studio already uses on your PC. **0.5.1 itself has to be installed by hand**, as before: the button first works when 0.5.2 comes out.
+
+## 0.5.0
+
+**Two finishes, OBSIDIAN and AURORA**, as on every PR7 now (your decision for the whole family, from PR7-G 0.60.0 and PR7-B). The sound is unchanged from 0.4.7.
+
+- **OBSIDIAN** is the pearl black unit (Pearl Black renamed), and it's now **the default**.
+- **AURORA** is the pearl white unit with neon rings (Pearl White + Neon renamed).
+- Both have black keys and knobs in neon pink-to-orange rings.
+- **Pearl White, with dark key edges and plain orange knob rings, is gone.** If you were on it, or never picked a finish, PR7-C now opens in Obsidian (Pearl White used to be the default). If you picked Pearl Black, it's Obsidian; if you picked Pearl White + Neon, it's Aurora.
+- The settings gear's FINISH list has just the two: OBSIDIAN and AURORA.
+- **AURORA is 10% less bright than the old pearl white** (as on PR7-B, where full white was too much to look at for long). Every module's pearl plate, its shine and highlights included, is drawn at 90% of its old brightness: pure white becomes 230 out of 255, still clearly a white unit, without the glare.
+  - The lettering, the neon rings, the keys, the knobs, the fader, the lamps, the meters and the screens keep their own colours, so they stand out a little more.
+  - OBSIDIAN looks exactly as Pearl Black did, pixel for pixel.
+
+## 0.4.7
+
+**A new look for Pearl Black and Pearl White + Neon: black keys and knobs in neon rings** (your design, from PR7-G 0.59.0). The sound is unchanged from 0.4.6.
+
+- On Pearl Black and Pearl White + Neon every key and knob is now black, as on Pearl White, and the pink-to-red-to-orange neon moves to the rings round them: each key's edge, and each knob's ring of light (pink at its left end through orange at its right).
+- The fader cap is chrome on every finish, as on Pearl White (it was a neon key on these two finishes).
+- Lit keys glow orange on every finish (on the neon keys they were pale gold).
+- Pearl White hasn't changed at all.
+
 ## 0.4.6
 
 **Gentler compression in the presets, and the mastering presets no longer clip.** The controls and the modules themselves are unchanged from 0.4.5.
