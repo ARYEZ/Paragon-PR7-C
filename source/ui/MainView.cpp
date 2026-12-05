@@ -27,16 +27,12 @@ namespace
         ParagonLookAndFeel::drawStampedText (g, text, area, justification, Finish::ink());
     }
 
-    // "PARAGON PR7-C" with "CHANNEL STRIP" spaced out under it.
+    // The PR7-C mark with "CHANNEL STRIP" spaced out under it. (The mark alone, where PARAGON began: the owner
+    // took the word off every family header.)
     void drawName (juce::Graphics& g, juce::Point<float> origin)
     {
         const juce::Rectangle<float> name { origin.x, origin.y, 240.0f, 26.0f };
-        const auto font = juce::FontOptions (26.0f, juce::Font::bold | juce::Font::italic);
-        g.setFont (font);
-        g.setColour (ParagonColours::text);
-        g.drawText ("PARAGON", name, juce::Justification::centredLeft, false);
-        const auto nameWidth = (float) juce::GlyphArrangement::getStringWidthInt (font, "PARAGON ");
-        Logo::drawMark (g, name.withTrimmedLeft (nameWidth).withSizeKeepingCentre (name.getWidth() - nameWidth, 20.0f),
+        Logo::drawMark (g, name.withSizeKeepingCentre (name.getWidth(), 20.0f),
                         juce::Justification::centredLeft, { ParagonColours::glow, ParagonColours::glow, {}, {}, 1.0f, true });
 
         g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
